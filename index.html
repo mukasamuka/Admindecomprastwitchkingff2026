@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>King FF — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+
+<!-- ════ FIREBASE — cole suas credenciais aqui ════ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ⬇️ SUBSTITUA pelos MESMOS dados do Firebase do index.html
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCJIu5GGTHY3ks9QPTPg2WjodIdxnOeIL0",
+    authDomain:        "king-ff-f5643.firebaseapp.com",
+    projectId:         "king-ff-f5643",
+    storageBucket:     "king-ff-f5643.firebasestorage.app",
+    messagingSenderId: "607679022839",
+    appId:             "1:607679022839:web:3e232295dd23f0033d35f2",
+    measurementId:     "G-4D6S53FD36"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  window._db         = db;
+  window._collection = collection;
+  window._onSnapshot = onSnapshot;
+  window._doc        = doc;
+  window._updateDoc  = updateDoc;
+  window._deleteDoc  = deleteDoc;
+  window._query      = query;
+  window._orderBy    = orderBy;
+  window._firebaseReady = true;
+  document.dispatchEvent(new Event('firebaseReady'));
+</script>
+<!-- ════════════════════════════════════════════ -->
+
+<style>
+:root {
+  --red: #e8001a; --red-soft: rgba(232,0,26,0.15);
+  --bg: #050508; --surface: #0d0d12; --surface2: #12121a;
+  --border: rgba(232,0,26,0.2); --text: #f0f0f8; --muted: #7070a0;
+  --green: #00e676; --green-soft: rgba(0,230,118,0.12); --green-border: rgba(0,230,118,0.25);
+  --yellow: #ffcc00;
+}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,0,26,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(232,0,26,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;z-index:999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:36px 28px;width:100%;max-width:340px;position:relative;overflow:hidden}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.login-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;text-align:center;margin-bottom:4px;background:linear-gradient(135deg,#fff 30%,var(--red) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.login-sub{font-size:11px;color:var(--muted);text-align:center;margin-bottom:24px;letter-spacing:0.1em}
+.field-label{font-size:10px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+input[type=password]{width:100%;padding:13px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:15px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;letter-spacing:0.1em}
+input[type=password]:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(232,0,26,0.12)}
+.login-erro{font-size:12px;color:var(--red);min-height:18px;text-align:center;margin:8px 0}
+.btn-login{width:100%;padding:14px;border:none;border-radius:12px;font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;background:linear-gradient(135deg,#c0001a,var(--red) 50%,#ff334d);color:white;box-shadow:0 4px 20px rgba(232,0,26,0.35);transition:opacity 0.2s,transform 0.15s}
+.btn-login:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.header-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;letter-spacing:0.08em;background:linear-gradient(135deg,#fff 30%,var(--red) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.header-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.btn-sair{padding:8px 16px;border:1px solid var(--border);border-radius:10px;background:transparent;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:color 0.2s}
+.btn-sair:hover{color:var(--red)}
+
+/* BODY */
+.body{padding:20px 16px;position:relative;z-index:1}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.stat-num{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--green)}
+.stat-label{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:0.06em}
+
+/* LIVE indicator */
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--green);font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:0.1em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* SECTION */
+.section-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.btn-limpar{padding:7px 14px;border:1px solid rgba(232,0,26,0.3);border-radius:8px;background:rgba(232,0,26,0.08);color:var(--red);font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+.btn-limpar:hover{background:rgba(232,0,26,0.18)}
+
+/* PEDIDO CARD */
+.pedido-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;animation:fadeUp 0.3s ease}
+.pedido-card::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--red)}
+.pedido-card.confirmado::before{background:var(--green)}
+.pedido-card.cancelado::before{background:var(--muted)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pedido-id{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:var(--red);letter-spacing:0.1em;margin-bottom:10px}
+.pedido-row{display:flex;align-items:flex-start;gap:8px;font-size:13px;margin-bottom:5px}
+.pedido-key{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);min-width:65px;margin-top:1px}
+.pedido-val{color:var(--text);word-break:break-all}
+.pedido-val.verde{color:var(--green);font-family:'Rajdhani',sans-serif;font-weight:700}
+.pedido-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05)}
+.badge{font-size:10px;font-weight:700;letter-spacing:0.1em;padding:3px 10px;border-radius:100px}
+.badge.aguardando{background:rgba(255,204,0,0.12);color:var(--yellow);border:1px solid rgba(255,204,0,0.25)}
+.badge.confirmado{background:rgba(0,230,118,0.12);color:var(--green);border:1px solid rgba(0,230,118,0.25)}
+.badge.cancelado{background:rgba(112,112,160,0.12);color:var(--muted);border:1px solid rgba(112,112,160,0.2)}
+.btns-acao{display:flex;gap:8px;margin-top:12px}
+.btn-confirmar{flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#007a40,var(--green) 60%);color:#050508;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.06em;cursor:pointer;transition:opacity 0.2s,transform 0.15s}
+.btn-confirmar:hover{opacity:0.9;transform:translateY(-1px)}
+.btn-cancelar{flex:1;padding:11px;border:1px solid var(--border);border-radius:10px;background:rgba(232,0,26,0.08);color:var(--red);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.06em;cursor:pointer;transition:background 0.2s}
+.btn-cancelar:hover{background:rgba(232,0,26,0.18)}
+
+/* VAZIO */
+.vazio{text-align:center;color:var(--muted);padding:50px 20px}
+.vazio-icon{font-size:40px;margin-bottom:12px}
+.vazio-txt{font-size:13px;line-height:1.7}
+
+/* NOVO PEDIDO NOTIF */
+.notif{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--green);color:#050508;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.08em;padding:12px 24px;border-radius:100px;box-shadow:0 4px 20px rgba(0,230,118,0.4);z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap}
+.notif.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-title">🔐 ÁREA ADMIN</div>
+    <div class="login-sub">KING FF · ACESSO RESTRITO</div>
+    <label class="field-label">🔑 Senha</label>
+    <input type="password" id="senhaInput" placeholder="Digite a senha..." onkeydown="if(event.key==='Enter')entrar()">
+    <div class="login-erro" id="loginErro"></div>
+    <button class="btn-login" onclick="entrar()">ENTRAR</button>
+  </div>
+</div>
+
+<!-- PAINEL PRINCIPAL (oculto até login) -->
+<div id="painel" style="display:none">
+  <div class="header">
+    <div>
+      <div class="header-title">📋 PAINEL DE PEDIDOS</div>
+      <div class="header-sub">King FF · Área Administrativa</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="live-badge"><div class="live-dot"></div>AO VIVO</div>
+      <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+  </div>
+  <div class="body">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAguardando" style="color:var(--yellow)">0</div>
+        <div class="stat-label">Aguardando</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statConfirmados">0</div>
+        <div class="stat-label">Confirmados</div>
+      </div>
+    </div>
+    <div class="section-bar">
+      <div class="section-title">Pedidos Recebidos</div>
+      <button class="btn-limpar" onclick="limparTodos()">🗑 Limpar</button>
+    </div>
+    <div id="listaPedidos"></div>
+  </div>
+</div>
+
+<!-- Notificação de novo pedido -->
+<div class="notif" id="notif">🔔 Novo pedido recebido!</div>
+
+<script>
+const SENHA = '99775500KINGFF';
+let logado = false;
+let pedidosAnteriores = null;
+
+function entrar() {
+  const s = document.getElementById('senhaInput').value;
+  if (s === SENHA) {
+    logado = true;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('painel').style.display = 'block';
+    iniciarAdmin();
+  } else {
+    document.getElementById('loginErro').textContent = '❌ Senha incorreta.';
+    document.getElementById('senhaInput').value = '';
+    document.getElementById('senhaInput').focus();
+  }
+}
+
+function sair() {
+  logado = false;
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('painel').style.display = 'none';
+  document.getElementById('senhaInput').value = '';
+}
+
+function mostrarNotif() {
+  const n = document.getElementById('notif');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+function iniciarAdmin() {
+  // Aguarda Firebase estar pronto
+  function startListen() {
+    const db = window._db;
+    const q  = window._query(window._collection(db, 'pedidos'), window._orderBy('criadoEm', 'desc'));
+
+    // Escuta em tempo real
+    window._onSnapshot(q, (snapshot) => {
+      const pedidos = [];
+      snapshot.forEach(d => pedidos.push({ id: d.id, ...d.data() }));
+
+      // Notifica se novo pedido chegou
+      if (pedidosAnteriores !== null && pedidos.length > pedidosAnteriores) {
+        const novoPedido = pedidos[0]; // mais recente
+        mostrarNotif();
+        dispararNotificacao(novoPedido ? novoPedido.nome : 'Cliente');
+      }
+      pedidosAnteriores = pedidos.length;
+
+      renderizarPedidos(pedidos);
+    });
+  }
+
+  if (window._firebaseReady) {
+    startListen();
+  } else {
+    document.addEventListener('firebaseReady', startListen, { once: true });
+  }
+}
+
+function renderizarPedidos(pedidos) {
+  const lista = document.getElementById('listaPedidos');
+
+  // Stats
+  const aguardando  = pedidos.filter(p => p.status === 'AGUARDANDO').length;
+  const confirmados = pedidos.filter(p => p.status === 'CONFIRMADO').length;
+  document.getElementById('statTotal').textContent       = pedidos.length;
+  document.getElementById('statAguardando').textContent  = aguardando;
+  document.getElementById('statConfirmados').textContent = confirmados;
+
+  if (pedidos.length === 0) {
+    lista.innerHTML = `
+      <div class="vazio">
+        <div class="vazio-icon">📭</div>
+        <div class="vazio-txt">Nenhum pedido ainda.<br>Quando um comprador enviar o pagamento, aparecerá aqui em tempo real.</div>
+      </div>`;
+    return;
+  }
+
+  lista.innerHTML = pedidos.map(p => {
+    const data = p.criadoEm ? new Date(p.criadoEm.seconds * 1000).toLocaleString('pt-BR') : '—';
+    const statusClass = p.status === 'CONFIRMADO' ? 'confirmado' : p.status === 'CANCELADO' ? 'cancelado' : '';
+    const badgeClass  = p.status === 'CONFIRMADO' ? 'confirmado' : p.status === 'CANCELADO' ? 'cancelado' : 'aguardando';
+    const badgeTxt    = p.status === 'CONFIRMADO' ? '✅ CONFIRMADO' : p.status === 'CANCELADO' ? '❌ CANCELADO' : '⏳ AGUARDANDO';
+
+    return `
+    <div class="pedido-card ${statusClass}" id="card-${p.id}">
+      <div class="pedido-id">KFF · ${p.id.slice(-8).toUpperCase()}</div>
+      <div class="pedido-row"><span class="pedido-key">👤 Nome</span><span class="pedido-val">${esc(p.nome)}</span></div>
+      <div class="pedido-row"><span class="pedido-key">📧 Gmail</span><span class="pedido-val verde">${esc(p.gmail)}</span></div>
+      <div class="pedido-row"><span class="pedido-key">📱 Tel</span><span class="pedido-val">${esc(p.telefone)}</span></div>
+      <div class="pedido-row"><span class="pedido-key">🕐 Data</span><span class="pedido-val">${data}</span></div>
+      <div class="pedido-footer">
+        <span class="badge ${badgeClass}">${badgeTxt}</span>
+        <span style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--green)">${esc(p.valor||'R$ 25,00')}</span>
+      </div>
+      ${p.status === 'AGUARDANDO' ? `
+      <div class="btns-acao">
+        <button class="btn-confirmar" onclick="confirmar('${p.id}')">✅ CONFIRMAR</button>
+        <button class="btn-cancelar"  onclick="cancelar('${p.id}')">❌ CANCELAR</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function confirmar(id) {
+  try {
+    await window._updateDoc(window._doc(window._db, 'pedidos', id), { status: 'CONFIRMADO' });
+  } catch(e) { alert('Erro ao confirmar. Verifique o Firebase.'); console.error(e); }
+}
+
+async function cancelar(id) {
+  if (!confirm('Cancelar este pedido?')) return;
+  try {
+    await window._updateDoc(window._doc(window._db, 'pedidos', id), { status: 'CANCELADO' });
+  } catch(e) { alert('Erro ao cancelar.'); console.error(e); }
+}
+
+async function limparTodos() {
+  if (!confirm('Apagar TODOS os pedidos? Não pode ser desfeito.')) return;
+  // Lista todos e deleta
+  const lista = document.getElementById('listaPedidos');
+  const cards = lista.querySelectorAll('.pedido-card');
+  // Pega os IDs dos cards renderizados
+  const ids = Array.from(cards).map(c => c.id.replace('card-',''));
+  for (const id of ids) {
+    try { await window._deleteDoc(window._doc(window._db, 'pedidos', id)); } catch(e) {}
+  }
+}
+
+function esc(s) {
+  if (!s) return '—';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── REGISTRAR SERVICE WORKER ──
+let swRegistration = null;
+
+async function registrarSW() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    swRegistration = await navigator.serviceWorker.register('sw.js');
+    console.log('SW registrado!');
+    await pedirPermissaoNotificacao();
+  } catch(e) {
+    console.error('Erro ao registrar SW:', e);
+  }
+}
+
+async function pedirPermissaoNotificacao() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+}
+
+function dispararNotificacao(nome) {
+  if (!swRegistration) return;
+  if (Notification.permission !== 'granted') return;
+  navigator.serviceWorker.ready.then((reg) => {
+    reg.active.postMessage({
+      type: 'NOVO_PEDIDO',
+      nome: nome
+    });
+  });
+}
+
+registrarSW();
+</script>
+</body>
+</html>
